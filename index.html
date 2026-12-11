@@ -118,7 +118,7 @@ main{max-width:1240px;margin:auto;padding:22px max(5vw,16px) 70px}
 
 <section class="view" id="v-bloque" hidden>
   <div class="bhead"><div><span class="k" id="bk"></span><h2 id="bt"></h2></div><a class="btn" href="#cuadernos">← Todos los cuadernos</a></div>
-  <div class="search"><input class="n" id="fj" type="number" min="2" max="30" inputmode="numeric" placeholder="Jugadores" aria-label="Jugadores hoy"><select id="fi" aria-label="Intensidad"><option value="">Cualquier intensidad</option><option>Baja</option><option>Media</option><option>Alta</option><option>Máxima</option></select><select id="fo" aria-label="Origen"><option value="">Todas las fichas</option><option value="own">Solo las de mi galería</option><option value="new">Solo las nuevas</option></select></div>
+  <div class="search"><input class="n" id="fj" type="number" min="2" max="30" inputmode="numeric" placeholder="Jugadores" aria-label="Jugadores hoy"><select id="fi" aria-label="Intensidad"><option value="">Cualquier intensidad</option></select><select id="fo" aria-label="Origen"><option value="">Todas las fichas</option><option value="own">Solo las de mi galería</option><option value="new">Solo las nuevas</option></select></div>
   <p class="k" id="nres" style="color:var(--mute)"></p>
   <div class="grid" id="lista"></div>
   <button class="btn more" id="vermas" hidden>Ver más fichas</button>
@@ -287,8 +287,10 @@ function renderCuadernos(){const q=$('q').value.trim().toLowerCase();const C=S.f
 $('q').addEventListener('input',renderCuadernos);
 
 let curB=1,shown=24;
+function intOpts(){const sel=$('fi'),v=sel.value,c={};for(const s of S)if(s.b===curB&&inCat(s))c[s.i]=(c[s.i]||0)+1;
+  sel.innerHTML='<option value="">Cualquier intensidad</option>'+['Baja','Media','Alta'].filter(k=>c[k]).map(k=>`<option value="${k}">${k} (${c[k]})</option>`).join('');sel.value=c[v]?v:''}
 function blockList(){const n=+$('fj').value||0,i=$('fi').value,o=$('fo').value;return S.filter(s=>s.b===curB&&inCat(s)&&fits(s,n)&&(!i||s.i===i)&&(!o||(o==='own')===!!s.own))}
-function renderBloque(){$('bk').textContent=`CUADERNO ${String(curB).padStart(2,'0')} · ${CATS[CAT].toUpperCase()}`;$('bt').textContent=BLOQ[curB];
+function renderBloque(){intOpts();$('bk').textContent=`CUADERNO ${String(curB).padStart(2,'0')} · ${CATS[CAT].toUpperCase()}`;$('bt').textContent=BLOQ[curB];
   const r=blockList();$('nres').textContent=`${r.length} ${r.length===1?'ficha':'fichas'}`;
   $('lista').innerHTML=r.length?r.slice(0,shown).map(card).join(''):'<div class="empty">No hay fichas con esos filtros todavía.</div>';$('vermas').hidden=r.length<=shown;lazy($('lista'))}
 for(const k of['fj','fi','fo'])$(k).addEventListener('input',()=>{shown=24;renderBloque()});
