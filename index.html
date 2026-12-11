@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cuaderno de sesiones UM</title>
-<meta name="claude:search" content="Banco de sesiones de entrenamiento de fútbol organizado por categoría (fútbol 7, infantil, cadete, juvenil y sénior) y en nueve cuadernos temáticos. Cada ficha trae el ejercicio dibujado sobre un campo en perspectiva, objetivo, material, series, pasos, correcciones y niveles, y se puede enviar en PDF, por WhatsApp o por email, o imprimir. Incluye un generador de la sesión del día. Cabecera roja con logo UM y animación de entrada.">
+<meta name="claude:search" content="Banco de sesiones de entrenamiento de fútbol organizado por categoría (fútbol 7, infantil, cadete, juvenil y sénior) y en diez cuadernos temáticos. Cada ficha trae el ejercicio dibujado sobre un campo en perspectiva, objetivo, material, series, pasos, correcciones y niveles, y se puede enviar en PDF, por WhatsApp o por email, o imprimir. Incluye un generador de la sesión del día. Cabecera roja con logo UM y animación de entrada.">
 <meta name="theme-color" content="#B3122B">
 <link rel="icon" type="image/png" href="img/logo-um.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: de banquillo, directo; cada ficha se lee en 30 segundos.
-   IDEA: el cuaderno de campo del club, encuadernado en rojo UM, con nueve cuadernos por categoría.
+   IDEA: el cuaderno de campo del club, encuadernado en rojo UM, con diez cuadernos por categoría.
    PICTURE: cada ejercicio dibujado sobre un césped en perspectiva, con jugadores, conos y flechas numeradas.
    COLOUR and TYPE: rojo UM #B3122B en la cabecera, blanco de fondo, tarjetas verde claro #e9f6ee, tinta #14151a. Barlow Condensed para títulos, Barlow para texto.
-   LAYOUT: banda roja con logo y selector de categoría; cuadrícula de 9 cuadernos; ficha en dos columnas que se imprime en A4 apaisado. */
+   LAYOUT: banda roja con logo y selector de categoría; cuadrícula de 10 cuadernos; ficha en dos columnas que se imprime en A4 apaisado. */
 :root{color-scheme:light;--rojo:#B3122B;--rojo2:#8A0D20;--bg:light-dark(#ffffff,#0e0f11);--card:light-dark(#e9f6ee,#17201b);--card2:light-dark(#f3faf6,#131a16);--ink:light-dark(#14151a,#eef2ef);--mute:light-dark(#6b6e76,#9aa3a0);--line:light-dark(rgba(27,122,62,.16),rgba(255,255,255,.09));--verde:light-dark(#1B7A3E,#4cc07a);--field:light-dark(#dfeee4,#0f1913)}
 :root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
@@ -209,8 +209,8 @@ main{max-width:1240px;margin:auto;padding:22px max(5vw,16px) 70px}
 <script src="data/fichas.js"></script>
 <script>
 {
-const FILES=['data/tuyas.json','data/b1.json','data/b2.json','data/b3.json','data/b4.json','data/b5.json','data/b6.json','data/b7.json','data/b8.json','data/b9.json','data/b10.json'];
-const BLOQ={1:'Calentamiento y activación',2:'Técnica: control, pase y 1v1',3:'Rondos y posesión',4:'Finalización y centros',5:'Transiciones y presión tras pérdida',6:'Salida de balón',7:'Defensa y pressing',8:'Juegos reducidos',9:'Físico con balón y porteros'};
+const FILES=['data/tuyas.json','data/b1.json','data/b2.json','data/b3.json','data/b4.json','data/b5.json','data/b6.json','data/b7.json','data/b8.json','data/b9.json','data/b10.json','data/b11.json','data/b12.json'];
+const BLOQ={1:'Calentamiento y activación',2:'Técnica: control, pase y 1v1',3:'Rondos y posesión',4:'Finalización y centros',5:'Transiciones y presión tras pérdida',6:'Salida de balón',7:'Defensa y pressing',8:'Juegos reducidos',9:'Físico con balón y porteros',10:'Juegos y retos'};
 const CATS={F7:'Fútbol 7',INF:'Infantil',CAD:'Cadete',JUV:'Juvenil',SEN:'Sénior'};
 const TEAM={a:'#2457d6',r:'#d8333a',y:'#f2c230',v:'#8a3fd1',k:'#1f1f1f'};
 const $=id=>document.getElementById(id);
@@ -367,7 +367,7 @@ function renderFicha(id){const s=byId.get(id);const v=$('v-ficha');
 
 /* ---------- generador ---------- */
 const DUR={60:[10,30,15],75:[12,36,22],90:[15,40,30]};
-const OBJ={2:'Técnica y 1v1',3:'Rondos y posesión',4:'Finalización',5:'Transiciones',6:'Salida de balón',7:'Defensa y pressing'};
+const OBJ={2:'Técnica y 1v1',3:'Rondos y posesión',4:'Finalización',5:'Transiciones',6:'Salida de balón',7:'Defensa y pressing',10:'Juegos y retos'};
 const G=Object.assign({n:14,d:75,o:[3,4]},ls.get('um-gen',{}),{pick:[]});
 if(!Array.isArray(G.o))G.o=[+G.o||4];G.o=G.o.filter(x=>OBJ[x]);if(!G.o.length)G.o=[4];
 function slots(){const[a,mt,jr]=DUR[G.d];const k=Math.max(2,G.o.length);const base=Math.floor(mt/k/1)||1;const S2=[['Activación',1,a]];
@@ -399,7 +399,7 @@ seg('gd',[[60,'60′'],[75,'75′'],[90,'90′']],'d');segObj();
 
 /* ---------- rutas ---------- */
 function route(){const h=location.hash.slice(1)||'cuadernos';let v='cuadernos',m;
-  if(m=h.match(/^s-(\d+)$/))v='ficha';else if(m=h.match(/^c-([1-9])$/))v='bloque';else if(['generador','favoritas'].includes(h))v=h;
+  if(m=h.match(/^s-(\d+)$/))v='ficha';else if(m=h.match(/^c-([1-9]|10)$/))v='bloque';else if(['generador','favoritas'].includes(h))v=h;
   for(const el of document.querySelectorAll('.view'))el.hidden=el.id!=='v-'+v;
   const tab=v==='ficha'||v==='bloque'?'cuadernos':v;for(const a of document.querySelectorAll('.tabs a')){if(a.dataset.v===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   if(v==='cuadernos')renderCuadernos();if(v==='bloque'){if(curB!==+m[1]){curB=+m[1];shown=24}renderBloque();scrollTo(0,0)}
