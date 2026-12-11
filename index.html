@@ -418,7 +418,7 @@ addEventListener('hashchange',route);
 renderCats();route();
 (window.FICHAS&&window.FICHAS.length?Promise.resolve([window.FICHAS]):Promise.all(FILES.map(f=>fetch(f).then(r=>r.ok?r.json():[]).catch(()=>[])))).then(a=>{
   S=a.flat().filter(s=>s&&s.id).sort((x,y)=>x.id-y.id);for(const s of S)byId.set(s.id,s);
-  const own=S.filter(s=>s.own).length;$('cuenta').textContent=`${S.length} fichas · ${own} de tu galería · F7, infantil, cadete, juvenil y sénior`;route()});
+  const own=S.filter(s=>s.own).length;$('cuenta').textContent=`${S.length} fichas · F7, infantil, cadete, juvenil y sénior`;route()});
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io')){addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js')}catch(e){}})}</script>
