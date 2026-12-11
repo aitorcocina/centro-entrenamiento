@@ -7,6 +7,12 @@
 <meta name="claude:search" content="Banco de sesiones de entrenamiento de fútbol organizado por categoría (fútbol 7, infantil, cadete, juvenil y sénior) y en diez cuadernos temáticos. Cada ficha trae el ejercicio dibujado sobre un campo en perspectiva, objetivo, material, series, pasos, correcciones y niveles, y se puede enviar en PDF, por WhatsApp o por email, o imprimir. Incluye un generador de la sesión del día. Cabecera roja con logo UM y animación de entrada.">
 <meta name="theme-color" content="#B3122B">
 <link rel="icon" type="image/png" href="img/logo-um.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sesiones UM">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -411,5 +417,6 @@ renderCats();route();
   const own=S.filter(s=>s.own).length;$('cuenta').textContent=`${S.length} fichas · ${own} de tu galería · F7, infantil, cadete, juvenil y sénior`;route()});
 }
 </script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io')){addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js')}catch(e){}})}</script>
 </body>
 </html>
