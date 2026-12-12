@@ -34,6 +34,24 @@ a{color:inherit}
 #inst b{display:block;font:800 18px "Barlow Condensed",Barlow,Arial,sans-serif;text-transform:uppercase;color:#1f9d55;margin-bottom:4px}
 #inst ol{margin:6px 0 0;padding-left:20px}#inst li{margin:2px 0}
 #inst button{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;border-radius:50%;background:#eef2ef;font-size:18px;cursor:pointer}
+.pdfpages{position:fixed;left:-4000px;top:0;width:794px;background:#fff;color:#14151a;color-scheme:light}
+.pp{width:794px;padding:34px 40px;background:#fff;font:400 15px/1.45 Barlow,Arial,sans-serif;color:#14151a}
+.pp .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #B3122B;padding-bottom:10px;margin-bottom:14px}
+.pp .ph .k{font:700 13px Barlow,Arial,sans-serif;color:#B3122B;letter-spacing:.06em;text-transform:uppercase}
+.pp .ph .tm{font:800 30px "Barlow Condensed",Barlow,Arial,sans-serif;color:#B3122B;text-align:right;line-height:1}
+.pp .ph .tm small{display:block;font:600 13px Barlow,Arial,sans-serif;color:#555}
+.pp h1{font:800 30px/1.1 "Barlow Condensed",Barlow,Arial,sans-serif;margin:4px 0 0;text-transform:uppercase}
+.pp h2{font:800 26px/1.1 "Barlow Condensed",Barlow,Arial,sans-serif;margin:4px 0 0}
+.pp .st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}
+.pp .st div{background:#f3f5f4;border-radius:8px;padding:6px 10px}.pp .st b{display:block;font-size:11px;color:#777;text-transform:uppercase;letter-spacing:.05em}
+.pp .dg{border-radius:10px;overflow:hidden;background:#eaf3ee;margin-bottom:12px}.pp .dg svg{display:block;width:100%;height:auto}
+.pp .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.pp .bx{background:#f3f5f4;border-left:4px solid #1f9d55;border-radius:6px;padding:8px 12px}.pp .bx b{display:block;font-size:12px;text-transform:uppercase;color:#1f7a45;letter-spacing:.05em}
+.pp h3{font:800 17px "Barlow Condensed",Barlow,Arial,sans-serif;text-transform:uppercase;color:#B3122B;margin:12px 0 4px}
+.pp ol,.pp ul{margin:0;padding-left:22px}.pp li{margin:3px 0}
+.pp .src{font-size:11px;color:#888;margin-top:12px}
+.pp table{width:100%;border-collapse:collapse;margin-top:14px}.pp td{border-bottom:1px solid #e3e3e3;padding:9px 6px;vertical-align:top}
+.pp td.t{font:800 20px "Barlow Condensed",Barlow,Arial,sans-serif;color:#B3122B;width:70px}.pp td small{color:#666}
 </style>
 </head>
 <body>
@@ -320,28 +338,45 @@ function fichaText(s){const L=[`⚽ SESIÓN #${pad(s.id)} · ${BLOQ[s.b]}`,s.t.t
 
 /* ---------- PDF y envío ---------- */
 const loadJS=src=>new Promise((ok,ko)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=ko;document.head.appendChild(t)});
-async function pdfOf(node,name){
-  await loadJS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
-  await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-  const clone=node.cloneNode(true);clone.classList.add('pdfmode');document.body.appendChild(clone);
-  await Promise.all([...clone.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
-  try{const cv=await html2canvas(clone,{scale:2,backgroundColor:'#ffffff',useCORS:true});
-    const{jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
-    const W=297,H=210,m=8;let w=W-2*m,h=w*cv.height/cv.width;if(h>H-2*m){h=H-2*m;w=h*cv.width/cv.height}
-    doc.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',(W-w)/2,m,w,h);return new File([doc.output('blob')],name,{type:'application/pdf'})}
-  finally{clone.remove()}}
+const legendH='';
+function pageFicha(s,head){const L=x=>esc(x);
+  return `<div class="pp"><div class="ph"><div><span class="k">${head?L(head.lab):'Cuaderno '+String(s.b).padStart(2,'0')+' · '+L(BLOQ[s.b])} · Ficha #${pad(s.id)}</span><h2>${L(s.t)}</h2></div>${head?`<div class="tm">${head.m}′<small>${head.d} min</small></div>`:''}</div>
+  <div class="st"><div><b>Categoría</b>${L(catTxt(s))}</div><div><b>Jugadores</b>${s.j[0]}–${s.j[1]}</div><div><b>Espacio</b>${L(s.e)}</div><div><b>Intensidad</b>${L(s.i)}</div></div>
+  <div class="dg">${diagram(s,640,400)}</div>
+  <div class="row">${s.o?`<div class="bx"><b>Objetivo</b>${L(s.o)}</div>`:''}<div class="bx"><b>Material</b>${L(s.m)}</div></div>
+  <div class="bx"><b>Carga y series</b>${s.d} min${s.s&&s.s!=='—'?' · '+L(s.s):''}</div>
+  <h3>Desarrollo</h3>${s.p.length?`<ol>${s.p.map(x=>`<li>${L(x)}</li>`).join('')}</ol>`:'<p>Organización y reglas en el dibujo.</p>'}
+  ${s.c.length?`<h3>Qué corregir</h3><ul>${s.c.map(x=>`<li>${L(x)}</li>`).join('')}</ul>`:''}
+  ${s.lm?`<h3>Nivel</h3><div class="row"><div class="bx"><b>Más fácil (−)</b>${L(s.lm)}</div><div class="bx"><b>Más difícil (+)</b>${L(s.lp)}</div></div>`:''}
+  ${s.u?`<div class="bx"><b>Cuándo usarla</b>${L(s.u)}</div>`:''}
+  <p class="src">Fuente: ${L(s.src)}</p></div>`}
+function pageResumen(){const sl=slots();let m=0,rows='';
+  G.pick.forEach((id,i)=>{const s=byId.get(id);rows+=`<tr><td class="t">${m}′</td><td><b>${esc(sl[i][0])}</b> · ${sl[i][2]} min<br>${s?`#${pad(s.id)} ${esc(s.t)} <small>· ${esc(s.e)}</small>`:'<small>Sin ficha</small>'}</td></tr>`;m+=sl[i][2]});
+  rows+=`<tr><td class="t">${m}′</td><td><b>Vuelta a la calma</b> · 5 min<br>Trote suave, estiramientos y dos ideas para el partido</td></tr>`;
+  return `<div class="pp"><div class="ph"><div><span class="k">Sesión del día · ${esc(CATS[CAT])}</span><h1>${esc(objTxt())}</h1></div><div class="tm">${G.d}′<small>${G.n} jugadores</small></div></div>
+  <p>Una ficha completa por cada parte en las páginas siguientes.</p><table>${rows}</table></div>`}
+async function pdfPages(htmls,name){
+  await loadJS('lib/html2canvas.min.js');
+  await loadJS('lib/jspdf.umd.min.js');
+  const box=document.createElement('div');box.className='pdfpages';box.innerHTML=htmls.join('');document.body.appendChild(box);
+  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    const{jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});const W=210,H=297,m=8;
+    const pages=[...box.children];
+    for(let i=0;i<pages.length;i++){const cv=await html2canvas(pages[i],{scale:2,backgroundColor:'#ffffff',useCORS:true});
+      if(i)doc.addPage();let w=W-2*m,h=w*cv.height/cv.width;if(h>H-2*m){h=H-2*m;w=h*cv.width/cv.height}
+      doc.addImage(cv.toDataURL('image/jpeg',.9),'JPEG',(W-w)/2,m,w,h)}
+    return new File([doc.output('blob')],name,{type:'application/pdf'})}
+  finally{box.remove()}}
 let DL=null;(async()=>{try{if(window.claude&&claude.use)DL=await claude.use('downloads')}catch(e){}})();
-async function sendPDF(node,name,title,text,msg){
+async function sendPDF(build,name,title,msg){
   msg.textContent='Preparando el PDF…';
-  try{const file=await pdfOf(node,name);
-    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title,text:title});msg.textContent='Enviado.';return}catch(e){if(e&&e.name==='AbortError'){msg.textContent='';return}}}
+  try{const file=await pdfPages(build(),name);
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title});msg.textContent='';return}catch(e){if(e&&e.name==='AbortError'){msg.textContent='';return}}}
     if(DL){try{await DL.save({filename:name,data:file});msg.textContent='PDF listo. Desde ahí lo puedes mandar por WhatsApp, email o imprimirlo.';return}catch(e){if(e&&e.code==='declined'){msg.textContent='';return}}}
     const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-    msg.textContent='PDF descargado. Si no ves la descarga, usa WhatsApp o Email con el texto.'}
-  catch(e){msg.textContent='No se pudo crear el PDF aquí. Usa WhatsApp, Email o Copiar texto.'}}
-function sendBar(txt,subject){const t=encodeURIComponent(txt);return`<button class="btn red" data-act="pdf">Enviar ficha (PDF)</button><a class="btn wa" href="https://wa.me/?text=${t}" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="mailto:?subject=${encodeURIComponent(subject)}&body=${t}">Email</a><button class="btn" data-act="print">Imprimir</button><button class="btn" data-act="copy">Copiar texto</button>`}
-async function copyTxt(txt,msg){try{await navigator.clipboard.writeText(txt);msg.textContent='Texto copiado. Pégalo en WhatsApp o en un email.'}catch(e){msg.textContent='No se pudo copiar desde aquí.'}}
-function doPrint(msg){msg.textContent='Si no se abre la impresora, pulsa «Enviar ficha (PDF)» e imprímelo desde el móvil.';try{window.print()}catch(e){}}
+    msg.textContent='PDF descargado. Ábrelo y compártelo desde ahí.'}
+  catch(e){msg.textContent='No se pudo crear el PDF. Comprueba que tienes internet la primera vez y vuelve a probar.'}}
+function sendBar(){return`<button class="btn red" data-act="pdf">Enviar ficha</button>`}
 
 /* ---------- dibujo original a pantalla completa ---------- */
 function openOrig(src){let o=$('lb');if(!o){o=document.createElement('div');o.id='lb';o.innerHTML='<div class="lbbar"><span>Toca la imagen para ampliar</span><button class="btn" id="lbx">Cerrar</button></div><div class="lbsc"><img id="lbi" alt="Dibujo original de la ficha"></div>';document.body.appendChild(o);
@@ -354,7 +389,7 @@ function renderFicha(id){const s=byId.get(id);const v=$('v-ficha');
   const L=S.filter(x=>x.b===s.b&&inCat(x));const ix=L.findIndex(x=>x.id===id);const prev=L[ix-1],next=L[ix+1];
   const txt=fichaText(s);
   v.innerHTML=`<div class="fbar"><a class="btn" href="#c-${s.b}">← ${esc(BLOQ[s.b])}</a><div class="r">${prev?`<a class="btn" href="#s-${prev.id}">‹ Anterior</a>`:''}${next?`<a class="btn" href="#s-${next.id}">Siguiente ›</a>`:''}<button class="btn fav" id="bfav" aria-pressed="${fav.has(id)}">${fav.has(id)?'★ En favoritas':'☆ Favorita'}</button></div></div>
-  <div class="send">${sendBar(txt,`Sesión #${pad(s.id)} · ${s.t}`)}</div><p class="msg" id="fmsg" aria-live="polite"></p>
+  <div class="send">${sendBar()}</div><p class="msg" id="fmsg" aria-live="polite"></p>
   <article class="ficha" id="ficha"><div class="fh"><span class="k">CUADERNO ${String(s.b).padStart(2,'0')} · ${esc(BLOQ[s.b].toUpperCase())} · SESIÓN #${pad(s.id)} · ${esc(s.f)}</span><h2>${esc(s.t)}</h2>
   <dl class="stats"><div><dt>Categoría</dt><dd>${esc(catTxt(s))}</dd></div><div><dt>Jugadores</dt><dd>${s.j[0]}–${s.j[1]}</dd></div><div><dt>Espacio</dt><dd>${esc(s.e)}</dd></div><div><dt>Intensidad</dt><dd>${esc(s.i)}</dd></div></dl></div>
   <div class="fb"><div><div class="big">${s.img?pic(s,1):diagram(s,640,400)}</div>
@@ -371,8 +406,7 @@ function renderFicha(id){const s=byId.get(id);const v=$('v-ficha');
   if(s.orig)$('borig').onclick=()=>openOrig(s.orig);
   $('bfav').onclick=()=>{fav.has(id)?fav.delete(id):fav.add(id);ls.set('um-fav',[...fav]);renderFicha(id)};
   v.querySelector('.send').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const m=$('fmsg');
-    if(b.dataset.act==='pdf')sendPDF($('ficha'),`Sesion-${pad(s.id)}.pdf`,`Sesión #${pad(s.id)} · ${s.t}`,txt,m);
-    if(b.dataset.act==='print')doPrint(m);if(b.dataset.act==='copy')copyTxt(txt,m)};
+    if(b.dataset.act==='pdf')sendPDF(()=>[pageFicha(s)],`Ficha-${pad(s.id)}.pdf`,`Ficha #${pad(s.id)} · ${s.t}`,m)};
   scrollTo(0,0)}
 
 /* ---------- generador ---------- */
@@ -396,13 +430,14 @@ function planText(){const sl=slots();let m=0;const L=[`⚽ SESIÓN DEL DÍA · $
 function renderGen(){$('jn').textContent=G.n;ls.set('um-gen',{n:G.n,d:G.d,o:G.o});if(!S.length)return;
   const sl=slots();if(G.pick.length!==sl.length){G.pick=[];for(let i=0;i<sl.length;i++)G.pick.push(choose(i,G.pick))}
   let m=0;const txt=planText();
-  let h=`<h2>${esc(objTxt())}</h2><p>${esc(CATS[CAT])} · ${G.n} jugadores · ${G.d} minutos</p><div class="pacts">${sendBar(txt,'Sesión del día · '+CATS[CAT])}</div><p class="msg" id="gmsg" aria-live="polite"></p><div id="plancap">`;
+  let h=`<h2>${esc(objTxt())}</h2><p>${esc(CATS[CAT])} · ${G.n} jugadores · ${G.d} minutos</p><div class="pacts">${sendBar()}</div><p class="msg" id="gmsg" aria-live="polite"></p><div id="plancap">`;
   G.pick.forEach((id,i)=>{const s=byId.get(id),lab=(i>0&&i<sl.length-1?'Bloque principal · ':'')+sl[i][0];h+=`<div class="slot"><div class="t">${m}′<small>${sl[i][2]} min</small></div>${s?`<div class="pic" data-id="${s.id}">${pic(s)}</div><div><span class="k">${esc(lab)}</span><h3>#${pad(s.id)} · ${esc(s.t)}</h3><div class="chips" style="margin-top:6px"><span>${esc(s.e)}</span><span>${s.j[0]}–${s.j[1]} jug.</span><span>${esc(s.i)}</span></div><div class="acts"><a class="btn" href="#s-${s.id}">Ver ficha</a><button class="btn" data-sw="${i}">Cambiar</button></div></div>`:`<div><span class="k">${esc(lab)}</span><h3>Todavía no hay fichas de este cuaderno para ${esc(CATS[CAT])}</h3></div>`}</div>`;m+=sl[i][2]});
   h+=`<div class="slot calm"><div class="t">${m}′<small>5 min</small></div><div><span class="k">Vuelta a la calma</span><h3>Trote suave, estiramientos y dos ideas para el partido</h3></div></div></div>`;
   $('plan').innerHTML=h;lazy($('plan'))}
 $('plan').addEventListener('click',e=>{const sw=e.target.closest('[data-sw]');if(sw){const i=+sw.dataset.sw;G.pick[i]=choose(i,G.pick);renderGen();return}
   const b=e.target.closest('[data-act]');if(!b)return;const m=$('gmsg'),txt=planText();
-  if(b.dataset.act==='pdf')sendPDF($('plancap'),'Sesion-del-dia.pdf','Sesión del día',txt,m);if(b.dataset.act==='print')doPrint(m);if(b.dataset.act==='copy')copyTxt(txt,m)});
+  if(b.dataset.act==='pdf'){const sl=slots();let t=0;const heads=G.pick.map((id,i)=>{const h={lab:(i>0&&i<sl.length-1?'Bloque principal · ':'')+sl[i][0],m:t,d:sl[i][2]};t+=sl[i][2];return h});
+    sendPDF(()=>[pageResumen(),...G.pick.map((id,i)=>byId.get(id)?pageFicha(byId.get(id),heads[i]):'').filter(Boolean)],`Sesion-del-dia-${CATS[CAT].replace(/\s+/g,'-')}.pdf`,'Sesión del día · '+CATS[CAT],m)}});
 $('jm').onclick=()=>{G.n=Math.max(4,G.n-1);G.pick=[];renderGen()};$('jp').onclick=()=>{G.n=Math.min(30,G.n+1);G.pick=[];renderGen()};
 $('otra').onclick=()=>{G.pick=[];renderGen()};
 seg('gd',[[60,'60′'],[75,'75′'],[90,'90′']],'d');segObj();

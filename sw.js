@@ -1,6 +1,6 @@
 // Guarda la web en el móvil para que funcione sin cobertura. Siempre intenta la versión nueva primero.
-const C='sesiones-um-v4';
-const BASE=['./','index.html','data/fichas.js','img/logo-um.png','img/icon-192.png','manifest.webmanifest'];
+const C='sesiones-um-v5';
+const BASE=['./','index.html','data/fichas.js','img/logo-um.png','img/icon-192.png','manifest.webmanifest','lib/html2canvas.min.js','lib/jspdf.umd.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(BASE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
