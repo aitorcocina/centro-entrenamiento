@@ -361,7 +361,7 @@ function pageFicha(s,head){const L=x=>esc(x);
   ${s.u?`<div class="bx"><b>Cuándo usarla</b>${L(s.u)}</div>`:''}</div>`}
 function pageResumen(){const sl=slots();let m=0,rows='';
   G.pick.forEach((id,i)=>{const s=byId.get(id);rows+=`<tr><td class="t">${m}′</td><td><b>${esc(sl[i][0])}</b> · ${dur(i)} min<br>${s?`#${pad(s.id)} ${esc(s.t)} <small>· ${esc(s.e)}</small>`:'<small>Sin ficha</small>'}</td></tr>`;m+=dur(i)});
-  rows+=`<tr><td class="t">${m}′</td><td><b>Vuelta a la calma</b> · 5 min<br>Trote suave, estiramientos y dos ideas para el partido</td></tr>`;
+  rows+=`<tr><td class="t">${m}′</td><td><b>Vuelta a la calma</b> · 5 min</td></tr>`;
   return `<div class="pp"><div class="ph"><div><span class="k">Sesión del día · ${esc(CATS[CAT])}</span><h1>${esc(objTxt())}</h1></div><div class="tm">${G.d}′<small>${G.n} jugadores</small></div></div>
   <p>Una ficha completa por cada parte en las páginas siguientes.</p><table>${rows}</table></div>`}
 async function pdfPages(htmls,name){
@@ -444,7 +444,7 @@ function renderGen(){$('jn').textContent=G.n;ls.set('um-gen',{n:G.n,d:G.d,o:G.o}
   let m=0;const txt=planText();
   const u=usado();let h=`<h2>${esc(objTxt())}</h2><p>${esc(CATS[CAT])} · ${G.n} jugadores · <b style="color:${u>G.d?'#B3122B':'#1f7a45'}">${u} de ${G.d} min</b>${u>G.d?' · te pasas, elige algún ejercicio más corto':''}</p><div class="pacts">${sendBar()}</div><p class="msg" id="gmsg" aria-live="polite"></p><div id="plancap">`;
   G.pick.forEach((id,i)=>{const s=byId.get(id),lab=(i>0&&i<sl.length-1?'Bloque principal · ':'')+sl[i][0];h+=`<div class="slot"><div class="t">${m}′<small>${dur(i)} min</small></div>${s?`<div class="pic" data-id="${s.id}">${pic(s)}</div><div><span class="k">${esc(lab)}</span><h3>#${pad(s.id)} · ${esc(s.t)}</h3><div class="chips" style="margin-top:6px"><span>${esc(s.e)}</span><span>${s.j[0]}–${s.j[1]} jug.</span><span>${esc(s.i)}</span></div><div class="acts"><a class="btn" href="#s-${s.id}">Ver ficha</a><button class="btn red" data-sw="${i}">Elegir ejercicio</button></div></div>`:`<div><span class="k">${esc(lab)}</span><h3>Todavía no hay fichas de este cuaderno para ${esc(CATS[CAT])}</h3></div>`}</div>`;m+=dur(i)});
-  h+=`<div class="slot calm"><div class="t">${m}′<small>5 min</small></div><div><span class="k">Vuelta a la calma</span><h3>Trote suave, estiramientos y dos ideas para el partido</h3></div></div></div>`;
+  h+=`<div class="slot calm"><div class="t">${m}′<small>5 min</small></div><div><h3>Vuelta a la calma</h3></div></div></div>`;
   $('plan').innerHTML=h;lazy($('plan'))}
 $('plan').addEventListener('click',e=>{const sw=e.target.closest('[data-sw]');if(sw){openPick(+sw.dataset.sw);return}
   const b=e.target.closest('[data-act]');if(!b)return;const m=$('gmsg'),txt=planText();
