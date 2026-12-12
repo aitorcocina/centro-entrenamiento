@@ -52,6 +52,16 @@ a{color:inherit}
 .pp .src{font-size:11px;color:#888;margin-top:12px}
 .pp table{width:100%;border-collapse:collapse;margin-top:14px}.pp td{border-bottom:1px solid #e3e3e3;padding:9px 6px;vertical-align:top}
 .pp td.t{font:800 20px "Barlow Condensed",Barlow,Arial,sans-serif;color:#B3122B;width:70px}.pp td small{color:#666}
+#pk{position:fixed;inset:0;z-index:70;background:rgba(10,12,14,.55);display:flex;align-items:flex-end;justify-content:center}
+#pk[hidden]{display:none}
+.pkbox{background:#fff;color:#14151a;width:min(720px,100%);max-height:88vh;display:flex;flex-direction:column;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+@media(min-width:760px){#pk{align-items:center}.pkbox{border-radius:18px}}
+.pkh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.pkh h3{margin:2px 0;font:800 22px "Barlow Condensed",Barlow,Arial,sans-serif}.pkh p{margin:0;font-size:14px;color:#555}
+#pkq{margin:10px 0;padding:11px 12px;border:1px solid #d6dbd8;border-radius:10px;font:inherit;font-size:16px}
+#pkl{overflow:auto;display:flex;flex-direction:column;gap:6px}
+.pki{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:#f3f5f4;border:2px solid transparent;border-radius:12px;padding:10px 12px;font:inherit;color:inherit;cursor:pointer}
+.pki.on{border-color:#1f9d55;background:#e9f6ee}.pki .d{font:800 22px "Barlow Condensed",Barlow,Arial,sans-serif;color:#B3122B;min-width:44px}
+.pki b{display:block;font-size:15px}.pki small{color:#666;font-size:13px}
 </style>
 </head>
 <body>
@@ -350,7 +360,7 @@ function pageFicha(s,head){const L=x=>esc(x);
   ${s.lm?`<h3>Nivel</h3><div class="row"><div class="bx"><b>Más fácil (−)</b>${L(s.lm)}</div><div class="bx"><b>Más difícil (+)</b>${L(s.lp)}</div></div>`:''}
   ${s.u?`<div class="bx"><b>Cuándo usarla</b>${L(s.u)}</div>`:''}</div>`}
 function pageResumen(){const sl=slots();let m=0,rows='';
-  G.pick.forEach((id,i)=>{const s=byId.get(id);rows+=`<tr><td class="t">${m}′</td><td><b>${esc(sl[i][0])}</b> · ${sl[i][2]} min<br>${s?`#${pad(s.id)} ${esc(s.t)} <small>· ${esc(s.e)}</small>`:'<small>Sin ficha</small>'}</td></tr>`;m+=sl[i][2]});
+  G.pick.forEach((id,i)=>{const s=byId.get(id);rows+=`<tr><td class="t">${m}′</td><td><b>${esc(sl[i][0])}</b> · ${dur(i)} min<br>${s?`#${pad(s.id)} ${esc(s.t)} <small>· ${esc(s.e)}</small>`:'<small>Sin ficha</small>'}</td></tr>`;m+=dur(i)});
   rows+=`<tr><td class="t">${m}′</td><td><b>Vuelta a la calma</b> · 5 min<br>Trote suave, estiramientos y dos ideas para el partido</td></tr>`;
   return `<div class="pp"><div class="ph"><div><span class="k">Sesión del día · ${esc(CATS[CAT])}</span><h1>${esc(objTxt())}</h1></div><div class="tm">${G.d}′<small>${G.n} jugadores</small></div></div>
   <p>Una ficha completa por cada parte en las páginas siguientes.</p><table>${rows}</table></div>`}
@@ -415,7 +425,11 @@ if(!Array.isArray(G.o))G.o=[+G.o||4];G.o=G.o.filter(x=>OBJ[x]);if(!G.o.length)G.
 function slots(){const[a,mt,jr]=DUR[G.d];const k=Math.max(2,G.o.length);const base=Math.floor(mt/k/1)||1;const S2=[['Activación',1,a]];
   for(let i=0;i<k;i++){const ob=G.o[i%G.o.length];S2.push([OBJ[ob],ob,i===k-1?mt-base*(k-1):base])}S2.push(['Juego reducido',8,jr]);return S2}
 function pool(b){let p=S.filter(s=>s.b===b&&inCat(s)&&fits(s,G.n));if(!p.length)p=S.filter(s=>s.b===b&&inCat(s));return p}
-function choose(i,avoid){const b=slots()[i][1];const p=pool(b);const q=p.filter(s=>!avoid.includes(s.id));const r=q.length?q:p;return r.length?r[Math.floor(Math.random()*r.length)].id:null}
+function choose(i,avoid){const[,b,t]=slots()[i];const p=pool(b);if(!p.length)return null;const q=p.filter(s=>!avoid.includes(s.id));const r=q.length?q:p;
+  let f=r.filter(s=>s.d<=t);if(!f.length){const mn=Math.min(...r.map(s=>s.d));f=r.filter(s=>s.d===mn)}return f[Math.floor(Math.random()*f.length)].id}
+const dur=i=>{const s=byId.get(G.pick[i]);return s?s.d:slots()[i][2]};
+const usado=()=>G.pick.reduce((a,_,i)=>a+dur(i),0)+5;
+const libre=i=>G.d-5-G.pick.reduce((a,_,j)=>j===i?a:a+dur(j),0);
 function seg(el,opts,key){$(el).innerHTML=opts.map(([v,t])=>`<button data-v="${v}" aria-pressed="${String(G[key])===String(v)}">${esc(t)}</button>`).join('');
   $(el).onclick=e=>{const b=e.target.closest('button');if(!b)return;G[key]=+b.dataset.v;G.pick=[];seg(el,opts,key);renderGen()}}
 function segObj(){$('go').innerHTML=Object.entries(OBJ).map(([v,t])=>`<button data-v="${v}" aria-pressed="${G.o.includes(+v)}">${esc(t)}</button>`).join('')+'<p class="hint" id="ohint" style="margin:4px 0 0;font-size:13px;color:var(--mute)">Marca uno o varios (hasta 4).</p>'}
@@ -424,18 +438,30 @@ $('go').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=+b.d
   G.pick=[];segObj();renderGen()};
 const objTxt=()=>G.o.map(o=>OBJ[o]).join(' + ');
 function planText(){const sl=slots();let m=0;const L=[`⚽ SESIÓN DEL DÍA · ${CATS[CAT]} · ${G.n} jugadores · ${G.d} min`,`Objetivos: ${objTxt()}`,''];
-  G.pick.forEach((id,i)=>{const s=byId.get(id);if(s)L.push(`${m}′ ${sl[i][0]} (${sl[i][2]} min): #${pad(s.id)} ${s.t} · ${s.e}`);m+=sl[i][2]});L.push(`${m}′ Vuelta a la calma (5 min)`);return L.join('\n')}
+  G.pick.forEach((id,i)=>{const s=byId.get(id);if(s)L.push(`${m}′ ${sl[i][0]} (${dur(i)} min): #${pad(s.id)} ${s.t} · ${s.e}`);m+=dur(i)});L.push(`${m}′ Vuelta a la calma (5 min)`);return L.join('\n')}
 function renderGen(){$('jn').textContent=G.n;ls.set('um-gen',{n:G.n,d:G.d,o:G.o});if(!S.length)return;
   const sl=slots();if(G.pick.length!==sl.length){G.pick=[];for(let i=0;i<sl.length;i++)G.pick.push(choose(i,G.pick))}
   let m=0;const txt=planText();
-  let h=`<h2>${esc(objTxt())}</h2><p>${esc(CATS[CAT])} · ${G.n} jugadores · ${G.d} minutos</p><div class="pacts">${sendBar()}</div><p class="msg" id="gmsg" aria-live="polite"></p><div id="plancap">`;
-  G.pick.forEach((id,i)=>{const s=byId.get(id),lab=(i>0&&i<sl.length-1?'Bloque principal · ':'')+sl[i][0];h+=`<div class="slot"><div class="t">${m}′<small>${sl[i][2]} min</small></div>${s?`<div class="pic" data-id="${s.id}">${pic(s)}</div><div><span class="k">${esc(lab)}</span><h3>#${pad(s.id)} · ${esc(s.t)}</h3><div class="chips" style="margin-top:6px"><span>${esc(s.e)}</span><span>${s.j[0]}–${s.j[1]} jug.</span><span>${esc(s.i)}</span></div><div class="acts"><a class="btn" href="#s-${s.id}">Ver ficha</a><button class="btn" data-sw="${i}">Cambiar</button></div></div>`:`<div><span class="k">${esc(lab)}</span><h3>Todavía no hay fichas de este cuaderno para ${esc(CATS[CAT])}</h3></div>`}</div>`;m+=sl[i][2]});
+  const u=usado();let h=`<h2>${esc(objTxt())}</h2><p>${esc(CATS[CAT])} · ${G.n} jugadores · <b style="color:${u>G.d?'#B3122B':'#1f7a45'}">${u} de ${G.d} min</b>${u>G.d?' · te pasas, elige algún ejercicio más corto':''}</p><div class="pacts">${sendBar()}</div><p class="msg" id="gmsg" aria-live="polite"></p><div id="plancap">`;
+  G.pick.forEach((id,i)=>{const s=byId.get(id),lab=(i>0&&i<sl.length-1?'Bloque principal · ':'')+sl[i][0];h+=`<div class="slot"><div class="t">${m}′<small>${dur(i)} min</small></div>${s?`<div class="pic" data-id="${s.id}">${pic(s)}</div><div><span class="k">${esc(lab)}</span><h3>#${pad(s.id)} · ${esc(s.t)}</h3><div class="chips" style="margin-top:6px"><span>${esc(s.e)}</span><span>${s.j[0]}–${s.j[1]} jug.</span><span>${esc(s.i)}</span></div><div class="acts"><a class="btn" href="#s-${s.id}">Ver ficha</a><button class="btn red" data-sw="${i}">Elegir ejercicio</button></div></div>`:`<div><span class="k">${esc(lab)}</span><h3>Todavía no hay fichas de este cuaderno para ${esc(CATS[CAT])}</h3></div>`}</div>`;m+=dur(i)});
   h+=`<div class="slot calm"><div class="t">${m}′<small>5 min</small></div><div><span class="k">Vuelta a la calma</span><h3>Trote suave, estiramientos y dos ideas para el partido</h3></div></div></div>`;
   $('plan').innerHTML=h;lazy($('plan'))}
-$('plan').addEventListener('click',e=>{const sw=e.target.closest('[data-sw]');if(sw){const i=+sw.dataset.sw;G.pick[i]=choose(i,G.pick);renderGen();return}
+$('plan').addEventListener('click',e=>{const sw=e.target.closest('[data-sw]');if(sw){openPick(+sw.dataset.sw);return}
   const b=e.target.closest('[data-act]');if(!b)return;const m=$('gmsg'),txt=planText();
-  if(b.dataset.act==='pdf'){const sl=slots();let t=0;const heads=G.pick.map((id,i)=>{const h={lab:(i>0&&i<sl.length-1?'Bloque principal · ':'')+sl[i][0],m:t,d:sl[i][2]};t+=sl[i][2];return h});
+  if(b.dataset.act==='pdf'){const sl=slots();let t=0;const heads=G.pick.map((id,i)=>{const h={lab:(i>0&&i<sl.length-1?'Bloque principal · ':'')+sl[i][0],m:t,d:dur(i)};t+=dur(i);return h});
     sendPDF(()=>[pageResumen(),...G.pick.map((id,i)=>byId.get(id)?pageFicha(byId.get(id),heads[i]):'').filter(Boolean)],`Sesion-del-dia-${CATS[CAT].replace(/\s+/g,'-')}.pdf`,'Sesión del día · '+CATS[CAT],m)}});
+function openPick(i){const sl=slots(),[nom,b]=sl[i],max=libre(i);let o=$('pk');
+  if(!o){o=document.createElement('div');o.id='pk';o.innerHTML='<div class="pkbox" role="dialog" aria-modal="true" aria-labelledby="pkt"><div class="pkh"><div><span class="k" id="pkk"></span><h3 id="pkt"></h3><p id="pkm"></p></div><button class="btn" id="pkx">Cerrar</button></div><input id="pkq" type="search" placeholder="Buscar ejercicio…" aria-label="Buscar ejercicio"><div id="pkl"></div></div>';document.body.appendChild(o);
+    $('pkx').onclick=()=>{o.hidden=true;document.body.style.overflow=''};o.addEventListener('click',e=>{if(e.target===o)$('pkx').click()});addEventListener('keydown',e=>{if(e.key==='Escape'&&!o.hidden)$('pkx').click()})}
+  let base=S.filter(s=>s.b===b&&inCat(s)&&fits(s,G.n));if(!base.length)base=S.filter(s=>s.b===b&&inCat(s));
+  const ok=base.filter(s=>s.d<=max).sort((x,y)=>y.d-x.d||x.id-y.id);
+  $('pkk').textContent=(i>0&&i<sl.length-1?'Bloque principal · ':'')+nom;$('pkt').textContent='Elige el ejercicio';
+  $('pkm').textContent=ok.length?`${ok.length} ejercicios caben en los ${max} min que te quedan · ${G.n} jugadores`:`Ninguno cabe en ${max} min. Elige ejercicios más cortos en otras partes o sube la duración de la sesión.`;
+  const draw=()=>{const q=$('pkq').value.trim().toLowerCase();const L=ok.filter(s=>!q||(s.t+' '+(s.o||'')+' '+s.e).toLowerCase().includes(q));
+    $('pkl').innerHTML=L.map(s=>`<button class="pki${s.id===G.pick[i]?' on':''}" data-id="${s.id}"><span class="d">${s.d}′</span><span class="tx"><b>#${pad(s.id)} · ${esc(s.t)}</b><small>${esc(s.e)} · ${s.j[0]}–${s.j[1]} jug. · ${esc(s.i)}</small></span></button>`).join('')||'<p class="empty">Nada con esa búsqueda.</p>'};
+  $('pkq').value='';$('pkq').oninput=draw;draw();
+  $('pkl').onclick=e=>{const it=e.target.closest('.pki');if(!it)return;G.pick[i]=+it.dataset.id;o.hidden=true;document.body.style.overflow='';renderGen()};
+  o.hidden=false;document.body.style.overflow='hidden';$('pkl').scrollTop=0}
 $('jm').onclick=()=>{G.n=Math.max(4,G.n-1);G.pick=[];renderGen()};$('jp').onclick=()=>{G.n=Math.min(30,G.n+1);G.pick=[];renderGen()};
 $('otra').onclick=()=>{G.pick=[];renderGen()};
 seg('gd',[[60,'60′'],[75,'75′'],[90,'90′']],'d');segObj();
