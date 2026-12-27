@@ -62,6 +62,7 @@ a{color:inherit}
 .pki{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:#f3f5f4;border:2px solid transparent;border-radius:12px;padding:10px 12px;font:inherit;color:inherit;cursor:pointer}
 .pki.on{border-color:#1f9d55;background:#e9f6ee}.pki .d{font:800 22px "Barlow Condensed",Barlow,Arial,sans-serif;color:#B3122B;min-width:44px}
 .pki b{display:block;font-size:15px}.pki small{color:#666;font-size:13px}
+ul.mo{list-style:none;padding-left:0}ul.mo li{padding-left:14px;position:relative}ul.mo li::before{content:"▸";position:absolute;left:0;color:#1f9d55}
 </style>
 </head>
 <body>
@@ -339,25 +340,32 @@ function renderFav(){const r=S.filter(s=>fav.has(s.id));$('nfav').textContent=r.
 
 /* ---------- texto para enviar ---------- */
 function fichaText(s){const L=[`⚽ SESIÓN #${pad(s.id)} · ${BLOQ[s.b]}`,s.t.toUpperCase(),'',`Categoría: ${catTxt(s)}`,`Jugadores: ${s.j[0]}–${s.j[1]} · Espacio: ${s.e} · Intensidad: ${s.i}`,`Duración: ${s.d} min${s.s&&s.s!=='—'?' · '+s.s:''}`];
-  if(s.o)L.push('',`Objetivo: ${s.o}`);if(s.m)L.push(`Material: ${s.m}`);
-  if(s.p.length)L.push('','Desarrollo:',...s.p.map((x,i)=>`${i+1}. ${x}`));
+  if(s.o)L.push('',`Objetivo: ${s.o}`);
+  L.push('','Montaje:',`• Espacio: ${s.e} · Jugadores: ${s.j[0]}–${s.j[1]}`);if(s.m)L.push(`• Material: ${s.m}`);(s.mo||[]).forEach(x=>L.push(`• ${x}`));
+  if(s.p.length)L.push('','Cómo se juega:',...s.p.map((x,i)=>`${i+1}. ${x}`));
+  if((s.r||[]).length)L.push('','Reglas y puntos:',...s.r.map(x=>`• ${x}`));
   if(s.c.length)L.push('','Qué corregir:',...s.c.map(x=>`• ${x}`));
-  if(s.lm)L.push('',`Más fácil: ${s.lm}`,`Más difícil: ${s.lp}`);
+  if(s.lm)L.push('','Variante:',`• Más fácil: ${s.lm}`,`• Más difícil: ${s.lp}`);
   if(s.u)L.push('',`Cuándo usarla: ${s.u}`);
   return L.join('\n')}
 
 /* ---------- PDF y envío ---------- */
 const loadJS=src=>new Promise((ok,ko)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=ko;document.head.appendChild(t)});
 const legendH='';
+function secs(s,E){const mo=[`<li><b>Espacio:</b> ${E(s.e)} · <b>Jugadores:</b> ${s.j[0]}–${s.j[1]}</li>`,s.m?`<li><b>Material:</b> ${E(s.m)}</li>`:'',...(s.mo||[]).map(x=>`<li>${E(x)}</li>`)].join('');
+  return `<h3>Montaje</h3><ul class="mo">${mo}</ul>
+  <h3>Cómo se juega</h3>${s.p.length?`<ol>${s.p.map(x=>`<li>${E(x)}</li>`).join('')}</ol>`:'<p>Ver el dibujo.</p>'}
+  ${(s.r||[]).length?`<h3>Reglas y puntos</h3><ul>${s.r.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}
+  ${s.c.length?`<h3>Qué corregir</h3><ul>${s.c.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}`}
+function varH(s,E,cls){return s.lm?`<h3>Variante</h3><div class="${cls}"><div${cls==='row'?' class="bx"':''}><b>Más fácil (−)</b>${E(s.lm)}</div><div${cls==='row'?' class="bx"':''}><b>Más difícil (+)</b>${E(s.lp)}</div></div>`:''}
 function pageFicha(s,head){const L=x=>esc(x);
   return `<div class="pp"><div class="ph"><div><span class="k">${head?L(head.lab):'Cuaderno '+String(s.b).padStart(2,'0')+' · '+L(BLOQ[s.b])} · Ficha #${pad(s.id)}</span><h2>${L(s.t)}</h2></div>${head?`<div class="tm">${head.m}′<small>${head.d} min</small></div>`:''}</div>
   <div class="st"><div><b>Categoría</b>${L(catTxt(s))}</div><div><b>Jugadores</b>${s.j[0]}–${s.j[1]}</div><div><b>Espacio</b>${L(s.e)}</div><div><b>Intensidad</b>${L(s.i)}</div></div>
   <div class="dg">${diagram(s,640,400)}</div>
-  <div class="row">${s.o?`<div class="bx"><b>Objetivo</b>${L(s.o)}</div>`:''}<div class="bx"><b>Material</b>${L(s.m)}</div></div>
+  ${s.o?`<div class="bx" style="margin-bottom:10px"><b>Objetivo</b>${L(s.o)}</div>`:''}
   <div class="bx"><b>Carga y series</b>${s.d} min${s.s&&s.s!=='—'?' · '+L(s.s):''}</div>
-  <h3>Desarrollo</h3>${s.p.length?`<ol>${s.p.map(x=>`<li>${L(x)}</li>`).join('')}</ol>`:'<p>Organización y reglas en el dibujo.</p>'}
-  ${s.c.length?`<h3>Qué corregir</h3><ul>${s.c.map(x=>`<li>${L(x)}</li>`).join('')}</ul>`:''}
-  ${s.lm?`<h3>Nivel</h3><div class="row"><div class="bx"><b>Más fácil (−)</b>${L(s.lm)}</div><div class="bx"><b>Más difícil (+)</b>${L(s.lp)}</div></div>`:''}
+  ${secs(s,L)}
+  ${varH(s,L,'row')}
   ${s.u?`<div class="bx"><b>Cuándo usarla</b>${L(s.u)}</div>`:''}</div>`}
 function pageResumen(){const sl=slots();let m=0,rows='';
   G.pick.forEach((id,i)=>{const s=byId.get(id);rows+=`<tr><td class="t">${m}′</td><td><b>${esc(sl[i][0])}</b> · ${dur(i)} min<br>${s?`#${pad(s.id)} ${esc(s.t)} <small>· ${esc(s.e)}</small>`:'<small>Sin ficha</small>'}</td></tr>`;m+=dur(i)});
@@ -404,13 +412,11 @@ function renderFicha(id){const s=byId.get(id);const v=$('v-ficha');
   <div class="fb"><div><div class="big">${s.img?pic(s,1):diagram(s,640,400)}</div>
   ${s.img?'':'<div class="legend"><span><i style="border-color:#e0b400;border-top-style:dashed"></i>Pase</span><span><i style="border-color:#999"></i>Desmarque</span><span><i style="border-color:#ff8a3d;border-top-style:dotted"></i>Conducción</span><span><i style="border-color:#ff3b3b"></i>Tiro</span></div>'}
   ${s.o?`<div class="box"><b>Objetivo</b>${esc(s.o)}</div>`:''}
-  <div class="box"><b>Material</b>${esc(s.m)}</div>
   ${s.orig?`<button class="btn orig" id="borig">Ver dibujo original</button>`:''}
   <div class="box"><b>Carga y series</b>${s.d} min${s.s&&s.s!=='—'?' · '+esc(s.s):''}${s.fases?' · Fases: '+esc(s.fases):''}</div></div>
-  <div>${s.p.length?`<h3>Desarrollo</h3><ol>${s.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'<h3>Desarrollo</h3><p style="margin:0">Organización, reglas y variantes en el dibujo de la ficha.</p>'}
-  ${s.c.length?`<h3>Qué corregir</h3><ul>${s.c.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
-  ${s.u?`<div class="box"><b>Cuándo usarla</b>${esc(s.u)}</div>`:''}
-  ${s.lm?`<h3>Nivel</h3><div class="lv"><div><b>Más fácil (−)</b>${esc(s.lm)}</div><div><b>Más difícil (+)</b>${esc(s.lp)}</div></div>`:''}</div></div></article>`;
+  <div>${secs(s,esc)}
+  ${varH(s,esc,'lv')}
+  ${s.u?`<div class="box"><b>Cuándo usarla</b>${esc(s.u)}</div>`:''}</div></div></article>`;
   if(s.orig)$('borig').onclick=()=>openOrig(s.orig);
   $('bfav').onclick=()=>{fav.has(id)?fav.delete(id):fav.add(id);ls.set('um-fav',[...fav]);renderFicha(id)};
   v.querySelector('.send').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const m=$('fmsg');
